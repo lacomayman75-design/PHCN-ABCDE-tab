@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hệ Thống Phân Loại, Tra Cứu & In Phiếu Tập VIVIFRAIL</title>
+<style>
+  :root {
+    --primary: #0f4c81;
+    --primary-light: #e8f1f8;
+    --bg: #f4f7fa;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --c-A: #9e5b56;
+    --c-B: #635f6e;
+    --c-Bp: #4c4857;
+    --c-C: #c89643;
+    --c-Cp: #b07d2b;
+    --c-D: #476c55;
+    --c-E: #e95484;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header {
+    background: linear-gradient(135deg, #0f4c81 0%, #1d6fa5 100%);
+    color: #fff;
+    padding: 16px 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  header h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: 0.3px; }
+  header p { font-size: 0.85rem; opacity: 0.9; }
+  .nav-tabs {
+    display: flex;
+    gap: 8px;
+    background: rgba(255,255,255,0.15);
+    padding: 4px;
+    border-radius: 8px;
+  }
+  .nav-btn {
+    background: transparent;
+    border: none;
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .nav-btn.active { background: #fff; color: var(--primary); }
+  .nav-btn:hover:not(.active) { background: rgba(255,255,255,0.2); }
+
+
+  .container { max-width: 1180px; margin: 20px auto; padding: 0 16px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; }
+  @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    border: 1px solid #e2e8f0;
+    margin-bottom: 16px;
+  }
+  .card h2 {
+    font-size: 1.05rem;
+    color: var(--primary);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--primary-light);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .section-label {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: #334155;
+    margin: 12px 0 6px;
+    display: block;
+  }
+  .check-list { display: flex; flex-direction: column; gap: 8px; }
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  .check-item:hover { background: #f1f5f9; }
+  .check-item input[type="checkbox"], .check-item input[type="radio"] {
+    margin-top: 3px;
+    width: 16px;
+    height: 16px;
+    accent-color: var(--primary);
+  }
+  .danger-box {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    margin-top: 10px;
+    display: none;
+  }
+  .sppb-group {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .sppb-header {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 700;
+    font-size: 0.92rem;
+    margin-bottom: 8px;
+    color: #0f172a;
+  }
+  .badge-pts {
+    background: var(--primary);
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+  }
+  .inline-input {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 0.88rem;
+  }
+  .inline-input input {
+    width: 90px;
+    padding: 5px 8px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    font-size: 0.9rem;
+  }
+  select, input[type="text"], input[type="number"], input[type="date"] {
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.9rem;
+    width: 100%;
+    background: #fff;
+  }
+  .result-banner {
+    border-radius: 10px;
+    padding: 20px;
+    color: #fff;
+    margin-bottom: 14px;
+    transition: 0.3s;
+  }
+  .result-code { font-size: 2.2rem; font-weight: 800; line-height: 1.1; }
+  .result-title { font-size: 1.1rem; font-weight: 700; margin-top: 4px; }
+  .result-desc { font-size: 0.9rem; margin-top: 8px; opacity: 0.95; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 7px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: #0a365c; }
+  .btn-success { background: #15803d; color: #fff; }
+  .btn-success:hover { background: #166534; }
+  .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+  .btn-outline:hover { background: #f1f5f9; }
+
+
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+    align-items: center;
+  }
+  .pill-btn {
+    padding: 7px 14px;
+    border-radius: 20px;
+    border: 2px solid transparent;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    color: #fff;
+    opacity: 0.75;
+  }
+  .pill-btn.active { opacity: 1; transform: scale(1.04); box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
+  .search-box { flex: 1; min-width: 220px; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    margin-top: 8px;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 8px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #f1f5f9; font-weight: 700; color: #0f172a; }
+  tr:nth-child(even) td { background: #fafcff; }
+
+  .tag-equip {
+    display: inline-block;
+    background: #e0f2fe;
+    color: #0369a1;
+    padding: 3px 10px;
+    border-radius: 14px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin: 2px 4px 2px 0;
+  }
+
+  .print-controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    background: #fff;
+    padding: 16px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    margin-bottom: 16px;
+  }
+  .form-group label { display: block; font-size: 0.8rem; font-weight: 600; color: #475569; margin-bottom: 4px; }
+
+  .a4-sheet {
+    background: #fff;
+    max-width: 210mm;
+    margin: 0 auto;
+    padding: 14mm 15mm;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+    border-radius: 4px;
+  }
+  .sheet-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    color: #fff;
+    border-radius: 6px;
+    margin-bottom: 12px;
+  }
+  .patient-info-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1.2fr;
+    gap: 8px;
+    border: 1px solid #94a3b8;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    margin-bottom: 12px;
+    background: #f8fafc;
+  }
+  .diary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .week-box {
+    border: 1px solid #94a3b8;
+    border-radius: 4px;
+    padding: 5px;
+    font-size: 0.72rem;
+  }
+  .week-title { font-weight: 700; text-align: center; background: #e2e8f0; margin-bottom: 4px; padding: 2px; }
+  .sessions-row { display: flex; justify-content: space-between; gap: 2px; }
+  .sess-cell {
+    flex: 1;
+    border: 1px solid #cbd5e1;
+    text-align: center;
+    padding: 2px 1px;
+    font-size: 0.65rem;
+  }
+  .rpe-row {
+    display: flex;
+    justify-content: space-around;
+    border-top: 1px dashed #cbd5e1;
+    margin-top: 4px;
+    padding-top: 3px;
+    font-size: 0.7rem;
+  }
+
+  @media print {
+    body { background: #fff; }
+    header, .no-print { display: none !important; }
+    .container { max-width: 100%; margin: 0; padding: 0; }
+    .tab-panel { display: none !important; }
+    #tab-print { display: block !important; }
+    .a4-sheet {
+      box-shadow: none;
+      max-width: 100%;
+      width: 100%;
+      padding: 6mm 8mm;
+      margin: 0;
+    }
+    .sheet-header, th, .week-title { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .page-break { page-break-before: always; }
+  }
+</style>
+</head>
+
+
+<body>
+
+<header class="no-print">
+  <div>
+    <h1>VIVIFRAIL — HỆ THỐNG PHÂN LOẠI, TRA CỨU & IN PHIẾU TẬP</h1>
+    <p>Chương trình vận động đa thành phần phòng ngừa suy yếu và té ngã ở người cao tuổi (Mikel Izquierdo)</p>
+  </div>
+  <nav class="nav-tabs">
+    <button class="nav-btn active" onclick="switchTab('classify', this)">1. Checklist Phân Loại</button>
+    <button class="nav-btn" onclick="switchTab('lookup', this)">2. Tra Cứu Phác Đồ</button>
+    <button class="nav-btn" onclick="switchTab('print', this)">3. Xuất Bản In (A4)</button>
+  </nav>
+</header>
+
+<div class="container">
+  <div id="tab-classify" class="tab-panel active">
+    <div class="grid-2">
+      <div>
+        <div class="card">
+         
+
+
+
+
+          <h2>Bước 1: Sàng lọc chống chỉ định & An toàn trước tập</h2>
+          <span class="section-label" style="color:#991b1b; margin-top:4px;">1A. Chống chỉ định y khoa tuyệt đối (Tích nếu có):</span>
+          <div class="check-list" id="contraList">
+            <label class="check-item"><input type="checkbox" onchange="evaluateAll()"> Nhồi máu cơ tim cấp hoặc đau thắt ngực không ổn định</label>
+            <label class="check-item"><input type="checkbox" onchange="evaluateAll()"> Loạn nhịp tim chưa kiểm soát hoặc hẹp van động mạch chủ nặng</label>
+            <label class="check-item"><input type="checkbox" onchange="evaluateAll()"> Tăng huyết áp chưa kiểm soát (&gt; 180/100 mmHg) hoặc hạ huyết áp tư thế nặng</label>
+            <label class="check-item"><input type="checkbox" onchange="evaluateAll()"> Đợt cấp suy tim, suy hô hấp nặng hoặc bệnh thuyên tắc huyết khối</label>
+            <label class="check-item"><input type="checkbox" onchange="evaluateAll()"> Gãy xương mới, chấn thương cấp hoặc nhiễm trùng cấp tính</label>
+          </div>
+          <div id="contraWarning" class="danger-box">
+            <strong>⚠️ CẢNH BÁO CHỐNG CHỈ ĐỊNH:</strong> Người tập đang có dấu hiệu chống chỉ định tập luyện. Cần tham vấn và ổn định nội khoa với bác sĩ chuyên khoa trước khi bắt đầu chương trình Vivifrail.
+          </div>
+
+          <span class="section-label" style="color:#b45309; margin-top:14px;">1B. Rà soát thuốc, thị lực, giày dép & môi trường (Theo thực hành y tế VN):</span>
+          <div class="check-list" id="safetyList">
+            <label class="check-item"><input type="checkbox" id="safe-meds" onchange="evaluateAll()"> Đang dùng nhóm thuốc dễ gây chóng mặt / hạ huyết áp tư thế (thuốc hạ áp, lợi tiểu, an thần, hạ đường huyết...)</label>
+            <label class="check-item"><input type="checkbox" id="safe-vision" onchange="evaluateAll()"> Suy giảm thị lực hoặc chưa đeo kính đúng độ khi di chuyển</label>
+            <label class="check-item"><input type="checkbox" id="safe-shoes" onchange="evaluateAll()"> Giày dép chưa phù hợp (trơn trượt, lỏng gót, đi tất trơn trên sàn gạch)</label>
+            <label class="check-item"><input type="checkbox" id="safe-env" onchange="evaluateAll()"> Không gian tập thiếu ánh sáng, sàn ướt hoặc thiếu điểm tựa chắc chắn</label>
+          </div>
+          <div id="safetyWarning" style="display:none; background:#fffbeb; border:1px solid #fde68a; color:#92400e; padding:10px 12px; border-radius:8px; font-size:0.86rem; margin-top:10px;">
+            <strong>💡 KHUYẾN NGHỊ AN TOÀN BỔ SUNG:</strong> Người tập có yếu tố cần lưu ý trước buổi tập. Cần hướng dẫn đứng dậy từ từ tránh tụt huyết áp tư thế, đảm bảo mang giày đế bằng bám sàn, đủ ánh sáng và luôn tập cạnh bàn/tay vịn chắc chắn.
+          </div>
+        </div>
+
+
+
+
+
+        <div class="card">
+          <h2>Bước 2: Đánh giá năng lực thể chất (Thang điểm SPPB 0–12)</h2>
+
+          <div class="sppb-group">
+            <div class="sppb-header">
+              <span>1. Đánh giá Thăng bằng (Balance Test)</span>
+              <span class="badge-pts" id="pts-bal">0 điểm</span>
+            </div>
+            <div class="check-list">
+              <label class="check-item"><input type="checkbox" id="bal-side" onchange="evaluateAll()"> Đứng hai chân khép song song giữ được <strong>10 giây</strong> (+1 điểm)</label>
+              <label class="check-item"><input type="checkbox" id="bal-semi" onchange="evaluateAll()"> Đứng bán nối tiếp (gót chân này ngang giữa bàn chân kia) giữ được <strong>10 giây</strong> (+1 điểm)</label>
+              <label class="check-item"><input type="radio" name="bal-tan" value="0" checked onchange="evaluateAll()"> Đứng nối tiếp (gót chân trước chạm mũi chân sau): <strong>&lt; 3 giây</strong> (+0 điểm)</label>
+              <label class="check-item"><input type="radio" name="bal-tan" value="1" onchange="evaluateAll()"> Đứng nối tiếp giữ được <strong>3.00 – 9.99 giây</strong> (+1 điểm)</label>
+              <label class="check-item"><input type="radio" name="bal-tan" value="2" onchange="evaluateAll()"> Đứng nối tiếp giữ được đủ <strong>10 giây</strong> (+2 điểm)</label>
+            </div>
+          </div>
+
+          <div class="sppb-group">
+            <div class="sppb-header">
+              <span>2. Tốc độ đi bộ 4 mét (Gait Speed 4m)</span>
+              <span class="badge-pts" id="pts-gait">0 điểm</span>
+            </div>
+            <div class="inline-input">
+              <span>Nhập thời gian đi 4m (giây):</span>
+              <input type="number" id="gait-sec" step="0.1" min="0" placeholder="VD: 5.5" oninput="syncGaitFromSec()">
+              <span id="gait-ms" style="color:var(--muted); font-size:0.82rem;"></span>
+            </div>
+            <select id="gait-select" onchange="evaluateAll()">
+              <option value="0">0 điểm — Không thể đi bộ được</option>
+              <option value="1">1 điểm — Thời gian &gt; 8.70 giây (&lt; 0.46 m/s)</option>
+              <option value="2">2 điểm — Thời gian 6.21 – 8.70 giây (0.46 – 0.64 m/s)</option>
+              <option value="3">3 điểm — Thời gian 4.82 – 6.20 giây (0.65 – 0.83 m/s)</option>
+              <option value="4">4 điểm — Thời gian &lt; 4.82 giây (&gt; 0.83 m/s)</option>
+            </select>
+          </div>
+
+
+          <div class="sppb-group">
+            <div class="sppb-header">
+              <span>3. Đứng lên ngồi xuống ghế 5 lần (Không chống tay)</span>
+              <span class="badge-pts" id="pts-chair">0 điểm</span>
+            </div>
+            <div class="inline-input">
+              <span>Nhập thời gian 5 lần (giây):</span>
+              <input type="number" id="chair-sec" step="0.1" min="0" placeholder="VD: 14.2" oninput="syncChairFromSec()">
+            </div>
+            <select id="chair-select" onchange="evaluateAll()">
+              <option value="0">0 điểm — Không hoàn thành được hoặc &gt; 60 giây</option>
+              <option value="1">1 điểm — Thời gian 16.70 – 60.0 giây</option>
+              <option value="2">2 điểm — Thời gian 13.70 – 16.69 giây</option>
+              <option value="3">3 điểm — Thời gian 11.20 – 13.69 giây</option>
+              <option value="4">4 điểm — Thời gian ≤ 11.19 giây</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>Bước 3: Đánh giá nguy cơ té ngã & Thể lực</h2>
+          <span class="section-label">Tích chọn nếu có yếu tố nguy cơ té ngã (quyết định phân nhóm B+ hoặc C+):</span>
+          <div class="check-list">
+            <label class="check-item"><input type="checkbox" id="fall-tug" onchange="evaluateAll()"> Thời gian đứng dậy và đi (TUG) <strong>&gt; 20 giây</strong></label>
+            <label class="check-item"><input type="checkbox" id="fall-hist" onchange="evaluateAll()"> Có từ <strong>≥ 2 lần té ngã</strong> trong 12 tháng qua (hoặc 1 lần gây chấn thương)</label>
+            <label class="check-item"><input type="checkbox" id="fall-cog" onchange="evaluateAll()"> Suy giảm nhận thức / sa sút trí tuệ ảnh hưởng thăng bằng</label>
+          </div>
+
+          <span class="section-label">Tùy chọn nâng cao (Chỉ áp dụng khi SPPB = 10–12 điểm):</span>
+          <div class="check-list">
+            <label class="check-item"><input type="checkbox" id="opt-efit" onchange="evaluateAll()"> Người tập khỏe mạnh, có thể lực tốt và dụng cụ tập tạ đòn (<strong>E-FIT</strong>)</label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Kết Quả Phân Loại Đề Xuất</h2>
+          <div style="font-size:0.9rem; margin-bottom:10px;">
+            Tổng điểm SPPB: <strong id="total-sppb" style="font-size:1.2rem; color:var(--primary);">0</strong>/12 điểm
+          </div>
+          <div id="resultBanner" class="result-banner" style="background: var(--c-A);">
+            <div class="result-code" id="res-code">HỘ CHIẾU A</div>
+            <div class="result-title" id="res-name">Hạn chế vận động nặng / Phụ thuộc</div>
+            <div class="result-desc" id="res-desc">Tập vòng tròn 5 ngày/tuần. Tập đi bộ có người đỡ hoặc khung tập đi khi sức cơ cải thiện.</div>
+          </div>
+          <div style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0; font-size:0.88rem; margin-bottom:14px;">
+            <strong>Tóm tắt chỉ định nhanh:</strong>
+            <ul id="res-bullets" style="margin-left:18px; margin-top:6px;"></ul>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="goToLookup()">🔍 Xem chi tiết bài tập</button>
+            <button class="btn btn-success" onclick="goToPrint()">🖨️ Tạo & In phiếu tập A4</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-lookup" class="tab-panel">
+    <div class="card">
+      <h2>Tra Cứu Nhanh 7 Hộ Chiếu Tập Luyện Vivifrail</h2>
+      <div class="filter-bar">
+        <button class="pill-btn active" style="background:var(--c-A)" onclick="selectPassport('A', this)">Hộ chiếu A</button>
+        <button class="pill-btn" style="background:var(--c-B)" onclick="selectPassport('B', this)">Hộ chiếu B</button>
+        <button class="pill-btn" style="background:var(--c-Bp)" onclick="selectPassport('B+', this)">Hộ chiếu B+</button>
+        <button class="pill-btn" style="background:var(--c-C)" onclick="selectPassport('C', this)">Hộ chiếu C</button>
+        <button class="pill-btn" style="background:var(--c-Cp)" onclick="selectPassport('C+', this)">Hộ chiếu C+</button>
+        <button class="pill-btn" style="background:var(--c-D)" onclick="selectPassport('D', this)">Hộ chiếu D</button>
+        <button class="pill-btn" style="background:var(--c-E)" onclick="selectPassport('E-FIT', this)">Hộ chiếu E-FIT</button>
+        <input type="text" id="lookupSearch" class="search-box" placeholder="Tìm tên bài tập, nhóm cơ..." oninput="renderLookup()">
+      </div>
+      <div id="lookupContent"></div>
+    </div>
+  </div>
+
+  <div id="tab-print" class="tab-panel">
+    <div class="print-controls no-print">
+      <div class="form-group">
+        <label>Chọn phân loại Hộ chiếu:</label>
+        <select id="print-type" onchange="renderPrintSheet()">
+          <option value="A">Hộ chiếu A (Hạn chế nặng / SPPB 0–3)</option>
+          <option value="B">Hộ chiếu B (Suy yếu / SPPB 4–6)</option>
+          <option value="B+">Hộ chiếu B+ (Suy yếu + Nguy cơ ngã)</option>
+          <option value="C">Hộ chiếu C (Tiền suy yếu / SPPB 7–9)</option>
+          <option value="C+">Hộ chiếu C+ (Tiền suy yếu + Nguy cơ ngã)</option>
+          <option value="D">Hộ chiếu D (Khỏe mạnh / SPPB 10–12)</option>
+          <option value="E-FIT">Hộ chiếu E-FIT (Thể lực tốt / Tập tạ đòn)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Họ và tên người tập:</label>
+        <input type="text" id="p-name" placeholder="Nguyễn Văn A" oninput="renderPrintSheet()">
+      </div>
+      <div class="form-group">
+        <label>Tuổi:</label>
+        <input type="text" id="p-age" placeholder="72" oninput="renderPrintSheet()">
+      </div>
+      <div class="form-group">
+        <label>Mức tạ / Lượng nước chỉ định:</label>
+        <input type="text" id="p-load" placeholder="VD: 500 ml / 4 kg" oninput="renderPrintSheet()">
+      </div>
+      <div class="form-group">
+        <label>Bác sĩ / KTV phụ trách:</label>
+        <input type="text" id="p-doc" placeholder="BS. Trần Thị B" oninput="renderPrintSheet()">
+      </div>
+      <div class="form-group" style="display:flex; align-items:flex-end;">
+        <button class="btn btn-success" style="width:100%;" onclick="window.print()">🖨️ IN PHIẾU TẬP (A4)</button>
+      </div>
+    </div>
+    <div id="printSheet" class="a4-sheet"></div>
+  </div>
+</div>
+
+<script>
+const VIVIFRAIL_DATA = {
+  "A": {
+    code: "HỘ CHIẾU A",
+    title: "Hạn chế vận động nặng / Phụ thuộc (SPPB 0–3 điểm)",
+    color: "#9e5b56",
+    criteria: "SPPB 0–3 điểm; tốc độ đi bộ 6m < 0.5 m/s; đi lại khó khăn cần người đỡ hoặc khung tập đi.",
+    schedule: "12 tuần (60 buổi, Thứ 2 – Thứ 6). Tập vòng tròn (WHEEL) cả 5 ngày/tuần. Chỉ bắt đầu tập đi bộ khi sức cơ cải thiện và đứng dậy khỏi ghế có trợ giúp được.",
+    weekPattern: ["WHEEL", "WHEEL", "WHEEL", "WHEEL", "WHEEL"],
+    equipment: ["1 bóng cao su / bóng chống stress", "2 chai nước chứa ___ ml", "1 tạ cổ chân trọng lượng 500 g"],
+    intensityNote: "Thực hiện chậm rãi, an toàn; có người hỗ trợ hoặc điểm tựa chắc chắn khi đứng/đi. Dừng ngay nếu đau, chóng mặt, khó thở hoặc hồi hộp.",
+    exercises: [
+      {
+        name: "1. Đi bộ có hỗ trợ (Walking)",
+        category: "Sức bền / Vận động",
+        howto: "Đứng dậy khỏi ghế với sự trợ giúp của người khác hoặc khung tập đi. Đi bộ tốc độ phù hợp trong 5–10 giây, đứng nghỉ rồi lặp lại thêm 5 lần. Tăng dần tới 1–2 phút không nghỉ.",
+        w1_6: "5–6 lần × 5–10 giây (tăng dần lên 1–2 phút). Chỉ tập khi sức cơ đã cải thiện.",
+        w7_12: "Duy trì tăng dần thời gian đi liên tục 1–2 phút có hỗ trợ.",
+        rest: "Đứng nghỉ giữa các lần"
+      },
+      {
+        name: "2. Bóp bóng cao su (Squeeze a ball)",
+        category: "Sức mạnh chi trên",
+        howto: "Cầm bóng cao su/chống stress trong lòng bàn tay, bóp dần hết sức có thể rồi thả lỏng bàn tay. Tập xong đổi sang tay còn lại.",
+        w1_6: "3 hiệp × 12 lần mỗi tay",
+        w7_12: "3 hiệp × 12 lần mỗi tay",
+        rest: "Nghỉ 1 phút giữa hiệp"
+      },
+      {
+        name: "3. Nâng chai nước (Lift a bottle)",
+        category: "Sức mạnh chi trên",
+        howto: "Ngồi trên ghế, hai tay cầm 2 chai nước duỗi dọc thân mình. Gập khuỷu tay nâng 2 chai nước hướng về phía vai rồi hạ xuống.",
+        w1_6: "3 hiệp × 12 lần (chọn lượng nước vừa sức, hơi gắng sức)",
+        w7_12: "3 hiệp × 12 lần (tăng thêm lượng nước sau 6 tuần)",
+        rest: "Nghỉ 1 phút giữa hiệp"
+      },
+      {
+        name: "4. Duỗi gối với tạ cổ chân (Leg extensions)",
+        category: "Sức mạnh chi dưới",
+        howto: "Ngồi trên ghế chắc chắn, đeo tạ cổ chân 500 g. Duỗi thẳng một chân theo phương ngang hết mức có thể rồi hạ xuống. (Nếu chưa đủ 12 lần thì tháo tạ).",
+        w1_6: "3 hiệp × 12 lần mỗi chân (tạ 500 g hoặc không tạ)",
+        w7_12: "3 hiệp × 12 lần mỗi chân (tạ 500 g)",
+        rest: "Nghỉ 1 phút giữa hiệp"
+      },
+      {
+        name: "5. Đứng dậy khỏi ghế có trợ giúp",
+        category: "Sức mạnh chi dưới",
+        howto: "Ngồi ghế chắc, người hỗ trợ đứng đối diện đưa hai tay ra. Đặt bàn chân trên sàn, nắm tay người hỗ trợ để đứng dậy, đứng thẳng 1 giây rồi ngồi xuống.",
+        w1_6: "3 hiệp × 12 lần",
+        w7_12: "3 hiệp × 12 lần",
+        rest: "Nghỉ 1 phút giữa hiệp"
+      },
+      {
+        name: "6. Đi bộ nối gót trên đường thẳng",
+        category: "Thăng bằng",
+        howto: "Đứng cạnh bàn, tường hoặc người thân. Bước từng bước nhỏ trên một đường thẳng sao cho gót chân trước đặt ngay sát mũi bàn chân sau.",
+        w1_6: "3 hiệp × 15 bước",
+        w7_12: "3 hiệp × 15 bước",
+        rest: "Nghỉ 30 giây giữa hiệp"
+      },
+      {
+        name: "7. Giãn cơ tay vươn cao (Arm stretching)",
+        category: "Linh hoạt / Giãn cơ",
+        howto: "Ngồi hoặc đứng, đan hai bàn tay và vươn thẳng hai cánh tay lên trần nhà. Giữ 10–12 giây, sau đó thả lỏng 5 giây.",
+        w1_6: "3 hiệp × 3 lần (giữ 10–12 giây)",
+        w7_12: "3 hiệp × 3 lần (giữ 10–12 giây)",
+        rest: "Nghỉ 30 giây giữa hiệp"
+      }
+    ]
+  },
+  "B": {
+    code: "HỘ CHIẾU B",
+    title: "Suy yếu / Hạn chế trung bình (SPPB 4–6 điểm)",
+    color: "#635f6e",
+    criteria: "SPPB 4–6 điểm; tốc độ đi bộ 6m từ 0.5 – 0.8 m/s; không có nguy cơ té ngã cao.",
+    schedule: "12 tuần (60 buổi, Thứ 2 – Thứ 6). Hoàn thành vòng tròn (WHEEL) 3 ngày không liên tiếp/tuần (T2, T4, T6) và Đi bộ (WALK) 2 ngày còn lại (T3, T5).",
+    weekPattern: ["WHEEL", "WALK", "WHEEL", "WALK", "WHEEL"],
+    equipment: ["1 bóng cao su / bóng chống stress", "2 chai nước chứa ___ ml"],
+    intensityNote: "Mức độ gắng sức cảm nhận: 'Hơi nặng' (vẫn duy trì nói chuyện được nhưng cảm thấy hơi tốn sức). Sau hiệp đầu tiên cảm giác vẫn đủ sức làm thêm 12 lần nữa.",
+    exercises: [
+      {
+        name: "1. Đi bộ (Walking)",
+        category: "Sức bền tim mạch",
+        howto: "Đi bộ mắt nhìn thẳng phía trước, tiếp đất bằng gót rồi đến mũi chân, vai thả lỏng, vung tay nhẹ. Kết thúc đi chậm 2 phút để thư giãn.",
+        w1_6: "5 hiệp × 2–5 phút (nghỉ 1 phút giữa hiệp)",
+        w7_12: "3 hiệp × 8 phút (nghỉ 1 phút giữa hiệp)",
+        rest: "Nghỉ 1 phút + 2 phút đi chậm cuối buổi"
+      },
+      {
+        name: "2. Nâng chai nước (Lift a bottle)",
+        category: "Sức mạnh chi trên",
+        howto: "Ngồi trên ghế, cầm 2 chai nước duỗi dọc thân người. Gập khuỷu nâng chai nước lên vai rồi hạ xuống.",
+        w1_6: "3 hiệp × 12 lần",
+        w7_12: "3 hiệp × 12 lần (đổ thêm nước vào chai sau 6 tuần)",
+        rest: "Nghỉ 1 phút giữa hiệp"
+      },
+      {
+        name: "3. Bóp bóng cao su (Squeeze a ball)",
+        category: "Sức mạnh chi trên",
+        howto: "Bóp dần bóng cao su/chống stress hết sức có thể rồi thả lỏng. Đổi sang tay còn lại sau khi hoàn thành 3 hiệp.",
+        w1_6: "3 hiệp × 12 lần mỗi tay",
+        w7_12: "3 hiệp × 12 lần mỗi tay",
+        rest: "Nghỉ 1 phút giữa hiệp"
+      },
+      {
+        name: "4. Giả vờ ngồi xuống ghế (Pretend to sit)",
+        category: "Sức mạnh chi dưới",
+        howto: "Đứng trước một chiếc bàn (đặt 1 ghế phía sau để đảm bảo an toàn). Tay chạm nhẹ mặt bàn, gập hông và gối hạ thấp người như sắp ngồi xuống rồi đứng thẳng lên.",
+        w1_6: "3 hiệp × 12 lần",
+        w7_12: "3 hiệp × 12 lần",
+        rest: "Nghỉ 1 phút giữa hiệp"
+      },
+      {
+        name: "5. Đi bằng mũi chân và gót chân",
+        category: "Thăng bằng",
+        howto: "Đứng vịn nhẹ cạnh bàn hoặc tay vịn. Đi 7 bước kiễng trên mũi chân, dừng nghỉ ngắn, sau đó đi tiếp 7 bước chỉ tì trên gót chân.",
+        w1_6: "3 hiệp × 14 bước (7 bước mũi + 7 bước gót)",
+        w7_12: "3 hiệp × 14 bước (có thể khoanh tay hoặc dang tay chữ thập nếu vững)",
+        rest: "Nghỉ 1 phút giữa hiệp"
+      },
+      {
+        name: "6. Giãn cơ tay trên ghế (Arm stretching in a chair)",
+        category: "Linh hoạt / Giãn cơ",
+        howto: "Ngồi nhích ra trước cách lưng ghế, đưa hai tay ra sau nắm lấy thành tựa ghế. Đẩy ngực về phía trước tới khi căng nhẹ cơ tay, giữ 10 giây, thả lỏng 5 giây.",
+        w1_6: "3 hiệp × 3 lần (giữ 10 giây)",
+        w7_12: "3 hiệp × 3 lần (giữ 10 giây)",
+        rest: "Nghỉ 30 giây giữa hiệp"
+      },
+      {
+        name: "7. Giãn cơ tay vươn cao (Arm stretching)",
+        category: "Linh hoạt / Giãn cơ",
+        howto: "Ngồi hoặc đứng, đan hai tay vươn thẳng lên trần nhà, giữ 10–12 giây, hạ tay thư giãn 5 giây.",
+        w1_6: "3 hiệp × 3 lần (giữ 10–12 giây)",
+        w7_12: "3 hiệp × 3 lần (giữ 10–12 giây)",
+        rest: "Nghỉ 30 giây giữa hiệp"
+      }
+    ]
+  },
+
+
+  "B+": {
+    code: "HỘ CHIẾU B+",
+    title: "Suy yếu CÓ nguy cơ té ngã (SPPB 4–6 điểm + Nguy cơ ngã)",
+    color: "#4c4857",
+    criteria: "SPPB 4–6 điểm kèm nguy cơ té ngã (TUG > 20s, tiền sử té ngã ≥ 2 lần/năm hoặc suy giảm nhận thức).",
+    schedule: "12 tuần (60 buổi, Thứ 2 – Thứ 6). Tăng cường tần suất tập vòng tròn (WHEEL) lên 4 ngày/tuần (T2, T3, T5, T6) và Đi bộ (WALK) 1 ngày/tuần (T4).",
+    weekPattern: ["WHEEL", "WHEEL", "WALK", "WHEEL", "WHEEL"],
+    equipment: ["1 bóng cao su / bóng chống stress", "2 chai nước chứa ___ ml"],
+    intensityNote: "Ưu tiên an toàn chống té ngã: luôn tập gần bàn hoặc tay vịn chắc chắn. Mức độ gắng sức 'Hơi nặng', sau hiệp 1 vẫn đủ sức làm thêm 12 lần.",
+    exercises: [
+      {
+        name: "1. Đi bộ (Walking)",
+        category: "Sức bền tim mạch",
+        howto: "Đi bộ mắt nhìn thẳng phía trước, tiếp gót rồi đến mũi chân, vai thả lỏng. Kết thúc đi chậm 2 phút thư giãn.",
+        w1_6: "5 hiệp × 2–5 phút (nghỉ 1 phút giữa hiệp)",
+        w7_12: "3 hiệp × 8 phút (nghỉ 1 phút giữa hiệp)",
+        rest: "Nghỉ 1 phút + 2 phút đi chậm cuối buổi"
+      },
+      {
+        name: "2. Nâng chai nước (Lift a bottle)",
+        category: "Sức mạnh chi trên",
+        howto: "Ngồi trên ghế, cầm 2 chai nước duỗi dọc thân người. Gập khuỷu nâng chai nước lên vai rồi hạ xuống.",
+        w1_6: "3 hiệp × 12 lần",
+        w7_12: "3 hiệp × 12 lần (tăng lượng nước sau 6 tuần)",
+        rest: "Nghỉ 1 phút giữa hiệp"
+      },
+      {
+        name: "3. Bóp bóng cao su (Squeeze a ball)",
+        category: "Sức mạnh chi trên",
+        howto: "Bóp dần bóng cao su/chống stress hết sức có thể rồi thả lỏng. Tập xong đổi tay.",
+        w1_6: "3 hiệp × 12 lần mỗi tay",
+        w7_12: "3 hiệp × 12 lần mỗi tay",
+        rest: "Nghỉ 1 phút giữa hiệp"
+      },
+      {
+        name: "4. Giả vờ ngồi xuống ghế (Pretend to sit)",
+        category: "Sức mạnh chi dưới",
+        howto: "Đứng trước bàn (đặt ghế phía sau đảm bảo an toàn). Khuỵu hông và gối hạ thấp người như sắp ngồi rồi đứng thẳng lại.",
+        w1_6: "3 hiệp × 12 lần",
+        w7_12: "3 hiệp × 12 lần",
+        rest: "Nghỉ 1 phút giữa hiệp"
+      },
+      {
+        name: "5. Đi bằng mũi chân và gót chân",
+        category: "Thăng bằng (Tăng cường)",
+        howto: "Đứng vịn cạnh bàn hoặc tay vịn. Đi 7 bước kiễng mũi chân, nghỉ ngắn, sau đó đi 7 bước trên gót chân.",
+        w1_6: "3 hiệp × 12–14 bước (7 bước mũi + 7 bước gót)",
+        w7_12: "3 hiệp × 12–14 bước (chỉ tăng độ khó khi có người giám sát)",
+        rest: "Nghỉ 1 phút giữa hiệp"
+      },
+      {
+        name: "6. Giãn cơ tay trên ghế (Arm stretching in a chair)",
+        category: "Linh hoạt / Giãn cơ",
+        howto: "Ngồi cách lưng ghế, đưa tay ra sau nắm lưng ghế, ưỡn ngực tới trước giữ 10 giây, thả lỏng 5 giây.",
+        w1_6: "3 hiệp × 3 lần (giữ 10 giây)",
+        w7_12: "3 hiệp × 3 lần (giữ 10 giây)",
+        rest: "Nghỉ 30 giây giữa hiệp"
+      },
+      {
+        name: "7. Giãn cơ tay vươn cao (Arm stretching)",
+        category: "Linh hoạt / Giãn cơ",
+        howto: "Đan hai tay vươn thẳng lên trần nhà, giữ 10–12 giây, thả lỏng 5 giây.",
+        w1_6: "3 hiệp × 3 lần (giữ 10–12 giây)",
+        w7_12: "3 hiệp × 3 lần (giữ 10–12 giây)",
+        rest: "Nghỉ 30 giây giữa hiệp"
+      }
+    ]
+  },
+  "C": {
+    code: "HỘ CHIẾU C",
+    title: "Tiền suy yếu / Hạn chế nhẹ (SPPB 7–9 điểm)",
+    color: "#c89643",
+    criteria: "SPPB 7–9 điểm; tốc độ đi bộ 6m từ 0.9 – 1.0 m/s; đi lại độc lập nhưng bắt đầu giảm sức bền.",
+    schedule: "12 tuần (60 buổi, Thứ 2 – Thứ 6). Hoàn thành vòng tròn (WHEEL) 3 ngày không liên tiếp/tuần (T2, T4, T6) và Đi bộ (WALK) 2 ngày còn lại (T3, T5).",
+    weekPattern: ["WHEEL", "WALK", "WHEEL", "WALK", "WHEEL"],
+    equipment: ["2 chai nước chứa ___ ml", "1 khăn nhỏ", "Băng dính dán sàn"],
+    intensityNote: "Mức độ gắng sức: 'Hơi nặng' (nói chuyện được nhưng hơi tốn sức). Sau hiệp 1 vẫn có thể làm thêm 12 lần nữa.",
+    exercises: [
+      {
+        name: "1. Đi bộ (Walking)",
+        category: "Sức bền tim mạch",
+        howto: "Đi bộ mắt nhìn thẳng phía trước, tiếp gót rồi mũi chân, vai thả lỏng. Kết thúc đi chậm 2 phút thư giãn.",
+        w1_6: "3 hiệp × 10 phút (nghỉ 1 phút giữa hiệp)",
+        w7_12: "3 hiệp × 15 phút (nghỉ 1 phút giữa hiệp)",
+        rest: "Nghỉ 1 phút + 2 phút đi chậm cuối buổi"
+      },
+      {
+        name: "2. Vắt khăn (Twist a towel)",
+        category: "Sức mạnh chi trên",
+        howto: "Cuộn tròn một chiếc khăn nhỏ, hai tay nắm hai đầu và thực hiện động tác vắt xoắn như vắt khô nước. Siết dần hết sức giữ trong 2–3 giây.",
+        w1_6: "3 hiệp × 12 lần (siết giữ 2–3 giây)",
+        w7_12: "3 hiệp × 12 lần (siết giữ 2–3 giây)",
+        rest: "Nghỉ 1 phút giữa hiệp"
+      },
+      {
+        name: "3. Nâng chai nước (Lift a bottle)",
+        category: "Sức mạnh chi trên",
+        howto: "Ngồi trên ghế, cầm 2 chai nước duỗi dọc thân. Gập khuỷu nâng chai nước lên vai rồi hạ xuống.",
+        w1_6: "3 hiệp × 12 lần",
+        w7_12: "3 hiệp × 12 lần (đổ thêm nước vào chai sau 6 tuần)",
+        rest: "Nghỉ 1 phút giữa hiệp"
+      },
+      {
+        name: "4. Đứng dậy khỏi ghế (Getting up from a chair)",
+        category: "Sức mạnh chi dưới",
+        howto: "Ngồi trên ghế chắc có tay vịn, đặt chân vững trên sàn và đứng dậy không chống tay vào thành ghế. Đứng thẳng 1 giây rồi ngồi xuống. (Nếu khó có thể tựa 1 hoặc 2 tay).",
+        w1_6: "3 hiệp × 12 lần",
+        w7_12: "3 hiệp × 12 lần",
+        rest: "Nghỉ 1 phút giữa hiệp"
+      },
+      {
+        name: "5. Đi bước qua chướng ngại vật",
+        category: "Thăng bằng & Dáng đi",
+        howto: "Dán vạch băng dính trên sàn cạnh bàn hoặc tay vịn. Đi tới vạch và nhấc chân bước qua như đang vượt chướng ngại vật cao 15 cm. Vịn tay khi cần.",
+        w1_6: "8 hiệp × 5 lần bước qua vạch",
+        w7_12: "8 hiệp × 5 lần bước qua vạch",
+        rest: "Nghỉ 1 phút giữa hiệp"
+      },
+      {
+        name: "6. Đi bộ hình số 8 (Walking in a figure of eight)",
+        category: "Thăng bằng động",
+        howto: "Đặt 2 chai nước dưới sàn cách nhau tối thiểu 1 mét. Đi vòng quanh 2 chai theo hình số 8, dừng đứng nghỉ 10 giây (không ngồi xuống).",
+        w1_6: "3 hiệp × 2 vòng số 8",
+        w7_12: "3 hiệp × 2 vòng số 8 (tăng độ khó bằng khoanh tay / dang tay)",
+        rest: "Nghỉ 1 phút giữa hiệp"
+      },
+      {
+        name: "7. Giãn cơ chân trên ghế (Leg stretching)",
+        category: "Linh hoạt / Giãn cơ",
+        howto: "Ngồi trên ghế, duỗi thẳng 1 chân đặt gót chạm sàn, 2 tay đặt lên đầu gối chân còn lại. Kéo nhẹ mũi bàn chân hướng lên và gập thân người tới trước tới khi căng nhẹ mặt sau đùi và lưng, giữ 10–12 giây, nghỉ 5 giây.",
+        w1_6: "3 hiệp × 6 lần (luân phiên 2 chân, giữ 10–12 giây)",
+        w7_12: "3 hiệp × 6 lần (luân phiên 2 chân)",
+        rest: "Nghỉ 1 phút giữa hiệp"
+      },
+      {
+        name: "8. Giãn cơ tay vươn cao (Arm stretching)",
+        category: "Linh hoạt / Giãn cơ",
+        howto: "Ngồi hoặc đứng, đan hai tay vươn thẳng lên trần nhà giữ 10–12 giây, hạ tay nghỉ 5 giây.",
+        w1_6: "3 hiệp × 3 lần (giữ 10–12 giây)",
+        w7_12: "3 hiệp × 3 lần (giữ 10–12 giây)",
+        rest: "Nghỉ 1 phút giữa hiệp"
+      }
+    ]
+  },
+
+
+  "C+": {
+    code: "HỘ CHIẾU C+",
+    title: "Tiền suy yếu CÓ nguy cơ té ngã (SPPB 7–9 điểm + Nguy cơ ngã)",
+    color: "#b07d2b",
+    criteria: "SPPB 7–9 điểm kèm nguy cơ té ngã (TUG > 20s, tiền sử té ngã ≥ 2 lần/năm hoặc suy giảm nhận thức).",
+    schedule: "12 tuần (60 buổi, Thứ 2 – Thứ 6). Tăng cường tập vòng tròn (WHEEL) lên 4 ngày/tuần (T2, T3, T5, T6) và Đi bộ (WALK) 1 ngày/tuần (T4).",
+    weekPattern: ["WHEEL", "WHEEL", "WALK", "WHEEL", "WHEEL"],
+    equipment: ["2 chai nước chứa ___ ml", "1 khăn nhỏ", "Băng dính dán sàn"],
+    intensityNote: "Tăng tần suất bài tập thăng bằng và sức mạnh chi dưới lên 4 buổi/tuần. Thực hiện gần điểm tựa chắc chắn khi tập bước qua vạch hoặc đi số 8.",
+    exercises: [
+      {
+        name: "1. Đi bộ (Walking)",
+        category: "Sức bền tim mạch",
+        howto: "Đi bộ mắt nhìn thẳng phía trước, tiếp gót rồi mũi chân, vai thả lỏng. Kết thúc đi chậm 2 phút thư giãn.",
+        w1_6: "3 hiệp × 10 phút (nghỉ 1 phút giữa hiệp)",
+        w7_12: "3 hiệp × 15 phút (nghỉ 1 phút giữa hiệp)",
+        rest: "Nghỉ 1 phút + 2 phút đi chậm cuối buổi"
+      },
+      {
+        name: "2. Vắt khăn (Twist a towel)",
+        category: "Sức mạnh chi trên",
+        howto: "Cuộn tròn khăn nhỏ, vắt xoắn hết sức giữ 2–3 giây.",
+        w1_6: "3 hiệp × 12 lần",
+        w7_12: "3 hiệp × 12 lần",
+        rest: "Nghỉ 1 phút giữa hiệp"
+      },
+      {
+        name: "3. Nâng chai nước (Lift a bottle)",
+        category: "Sức mạnh chi trên",
+        howto: "Ngồi ghế cầm 2 chai nước, gập khuỷu nâng lên vai rồi hạ xuống.",
+        w1_6: "3 hiệp × 12 lần",
+        w7_12: "3 hiệp × 12 lần (tăng lượng nước sau 6 tuần)",
+        rest: "Nghỉ 1 phút giữa hiệp"
+      },
+      {
+        name: "4. Đứng dậy khỏi ghế (Getting up from a chair)",
+        category: "Sức mạnh chi dưới",
+        howto: "Ngồi ghế chắc có tay vịn, đứng dậy không chống tay, giữ 1 giây rồi ngồi xuống.",
+        w1_6: "3 hiệp × 12 lần",
+        w7_12: "3 hiệp × 12 lần",
+        rest: "Nghỉ 1 phút giữa hiệp"
+      },
+      {
+        name: "5. Đi bước qua chướng ngại vật",
+        category: "Thăng bằng & Dáng đi (Tăng cường)",
+        howto: "Dán băng dính cạnh bàn/tay vịn, bước qua tưởng tượng chướng ngại cao 15 cm. Vịn hỗ trợ khi cần.",
+        w1_6: "8 hiệp × 5 lần bước qua",
+        w7_12: "8 hiệp × 5 lần bước qua",
+        rest: "Nghỉ 1 phút giữa hiệp"
+      },
+      {
+        name: "6. Đi bộ hình số 8 (Walking in a figure of eight)",
+        category: "Thăng bằng động (Tăng cường)",
+        howto: "Đi vòng số 8 quanh 2 chai nước đặt cách nhau ≥ 1m, dừng nghỉ đứng 10 giây.",
+        w1_6: "3 hiệp × 2 vòng",
+        w7_12: "3 hiệp × 2 vòng",
+        rest: "Nghỉ 1 phút giữa hiệp"
+      },
+      {
+        name: "7. Giãn cơ chân trên ghế (Leg stretching)",
+        category: "Linh hoạt / Giãn cơ",
+        howto: "Ngồi ghế duỗi 1 chân chạm gót, gập thân tới trước giữ 10–12 giây, nghỉ 5 giây.",
+        w1_6: "3 hiệp × 6 lần (luân phiên 2 chân)",
+        w7_12: "3 hiệp × 6 lần (luân phiên 2 chân)",
+        rest: "Nghỉ 1 phút giữa hiệp"
+      },
+      {
+        name: "8. Giãn cơ tay vươn cao (Arm stretching)",
+        category: "Linh hoạt / Giãn cơ",
+        howto: "Đan hai tay vươn thẳng lên trần nhà giữ 10–12 giây, nghỉ 5 giây.",
+        w1_6: "3 hiệp × 3 lần",
+        w7_12: "3 hiệp × 3 lần",
+        rest: "Nghỉ 1 phút giữa hiệp"
+      }
+    ]
+  },
+  "D": {
+    code: "HỘ CHIẾU D",
+    title: "Người cao tuổi khỏe mạnh / Không hạn chế (SPPB 10–12 điểm)",
+    color: "#476c55",
+    criteria: "SPPB 10–12 điểm; tốc độ đi bộ 6m > 1.0 m/s; vận động độc lập hoàn toàn.",
+    schedule: "12 tuần (60 buổi, Thứ 2 – Thứ 6). Hoàn thành vòng tròn (WHEEL) 3 ngày không liên tiếp/tuần (T2, T4, T6) và Đi bộ (WALK) 2 ngày còn lại (T3, T5).",
+    weekPattern: ["WHEEL", "WALK", "WHEEL", "WALK", "WHEEL"],
+    equipment: ["2 chai nước chứa ___ ml", "1 khăn nhỏ", "1 quả bóng bay"],
+    intensityNote: "Mức độ gắng sức: 'Hơi nặng' (duy trì trò chuyện được nhưng cảm thấy hơi tốn sức). Sau hiệp đầu tiên vẫn đủ sức lặp lại thêm 12 lần.",
+    exercises: [
+      {
+        name: "1. Đi bộ (Walking)",
+        category: "Sức bền tim mạch",
+        howto: "Đi bộ mắt nhìn thẳng phía trước, tiếp gót rồi mũi chân, vai thả lỏng, vung tay nhẹ.",
+        w1_6: "2 hiệp × 20 phút (nghỉ 1 phút) + 2 phút đi chậm thư giãn",
+        w7_12: "Đi bộ liên tục 30 – 45 phút",
+        rest: "Nghỉ 1 phút giữa hiệp (tuần 1–6)"
+      },
+      {
+        name: "2. Vắt khăn (Twist a towel)",
+        category: "Sức mạnh chi trên",
+        howto: "Cuộn khăn nhỏ, vắt xoắn hết sức giữ 2–3 giây.",
+        w1_6: "3 hiệp × 12 lần",
+        w7_12: "3 hiệp × 12 lần",
+        rest: "Nghỉ 1 phút giữa hiệp"
+      },
+      {
+        name: "3. Nâng chai nước (Lift a bottle)",
+        category: "Sức mạnh chi trên",
+        howto: "Ngồi ghế cầm 2 chai nước, gập khuỷu nâng lên vai rồi hạ xuống.",
+        w1_6: "3 hiệp × 12 lần",
+        w7_12: "3 hiệp × 12 lần (tăng lượng nước sau 6 tuần)",
+        rest: "Nghỉ 1 phút giữa hiệp"
+      },
+      {
+        name: "4. Đứng dậy khỏi ghế (Getting up from a chair)",
+        category: "Sức mạnh chi dưới",
+        howto: "Ngồi ghế chắc có tay vịn, đứng dậy không chống tay, đứng thẳng 1 giây rồi ngồi xuống.",
+        w1_6: "3 hiệp × 12 lần",
+        w7_12: "3 hiệp × 12 lần",
+        rest: "Nghỉ 1 phút giữa hiệp"
+      },
+      {
+        name: "5. Đi lên xuống cầu thang (Going up and down stairs)",
+        category: "Sức mạnh & Tim mạch",
+        howto: "Đi lên và xuống cầu thang; ban đầu vịn tay vịn, khi tự tin có thể thả tay vịn hoặc bước 2 bậc một lần.",
+        w1_6: "3 hiệp × 20 bậc",
+        w7_12: "3 hiệp × 20 bậc (tăng tốc độ hoặc bước 2 bậc)",
+        rest: "Nghỉ 1 phút giữa hiệp"
+      },
+      {
+        name: "6. Đi bộ hình số 8 (Walking in a figure of eight)",
+        category: "Thăng bằng động",
+        howto: "Đặt 2 chai nước cách nhau tối thiểu 1m, đi vòng số 8, dừng nghỉ đứng 10 giây.",
+        w1_6: "3 hiệp × 2 vòng số 8",
+        w7_12: "3 hiệp × 2 vòng số 8",
+        rest: "Nghỉ 1 phút giữa hiệp"
+      },
+      {
+        name: "7. Đi bộ kết hợp tâng bóng bay",
+        category: "Thăng bằng & Phối hợp",
+        howto: "Đi bộ theo đường thẳng đồng thời dùng tay tâng giữ quả bóng bay trên không và chuyền qua lại giữa hai tay.",
+        w1_6: "3 hiệp × 10 bước",
+        w7_12: "3 hiệp × 10 bước",
+        rest: "Nghỉ 30 giây giữa hiệp"
+      },
+      {
+        name: "8. Giãn cơ tay vươn cao (Arm stretching)",
+        category: "Linh hoạt / Giãn cơ",
+        howto: "Ngồi hoặc đứng, đan hai tay vươn thẳng lên trần nhà giữ 10–12 giây, thả lỏng 5 giây.",
+        w1_6: "3 hiệp × 3 lần (giữ 10–12 giây)",
+        w7_12: "3 hiệp × 3 lần",
+        rest: "Nghỉ 30 giây giữa hiệp"
+      },
+      {
+        name: "9. Giãn cơ chân trên ghế (Leg stretching)",
+        category: "Linh hoạt / Giãn cơ",
+        howto: "Ngồi ghế duỗi 1 chân chạm gót, 2 tay đặt lên gối chân kia, gập thân tới trước giữ 10–12 giây, nghỉ 5 giây.",
+        w1_6: "3 hiệp × 6 lần (luân phiên 2 chân)",
+        w7_12: "3 hiệp × 6 lần (luân phiên 2 chân)",
+        rest: "Nghỉ 30 giây giữa hiệp"
+      }
+    ]
+  },
+
+
+  "E-FIT": {
+    code: "HỘ CHIẾU E-FIT",
+    title: "Nâng cao thể lực — Tập kháng lực với tạ đòn (SPPB 10–12 điểm)",
+    color: "#e95484",
+    criteria: "Người cao tuổi khỏe mạnh (SPPB 10–12 điểm) có nền tảng thể lực tốt, tập kháng lực với thanh tạ đòn (lên tới 30 kg).",
+    schedule: "12 tuần (60 buổi, Thứ 2 – Thứ 6). Hoàn thành vòng tròn (WHEEL) 3 ngày không liên tiếp/tuần và Đi bộ/Chạy bộ (WALK/JOGGING) 2 ngày/tuần. (Tuần 1 Buổi 1 & Tuần 7 Buổi 1 kiểm tra chọn mức tạ).",
+    weekPattern: ["WHEEL", "WALK", "WHEEL", "WALK", "WHEEL"],
+    equipment: ["Thanh tạ đòn có bánh tạ (tối đa 30 kg)", "1 quả bóng bay", "Ghế tựa chắc chắn & Cầu thang"],
+    intensityNote: "Quy tắc chọn tạ chuẩn 'Hơi nặng' (Somewhat hard): Tuần 1–6 chọn mức tạ đẩy tối đa được ~20 lần (kết thúc hiệp 3 vẫn còn dư sức 8–10 lần). Tuần 7–12 tăng tạ sao cho đẩy tối đa được ~15 lần (kết thúc hiệp 3 còn dư sức 6–8 lần). Hít thở đều, không nín thở!",
+    exercises: [
+      {
+        name: "1. Đi bộ nhanh hoặc Chạy bộ (Walking or Jogging)",
+        category: "Sức bền tim mạch",
+        howto: "Nếu đi bộ thấy nhẹ thì chuyển sang chạy bộ. Giai đoạn tăng tốc phải đạt mức gắng sức 'hơi nặng' (khó duy trì nói chuyện trôi chảy).",
+        w1_6: "3 hiệp × 15 phút (nghỉ 1 phút). 5 phút cuối mỗi hiệp tăng tốc độ.",
+        w7_12: "Đi/chạy liên tục 60 phút. Cứ mỗi 10 phút tăng tốc trong 3 phút cuối.",
+        rest: "Nghỉ 1 phút (tuần 1–6)"
+      },
+      {
+        name: "2. Gập tay trước với tạ đòn (Barbell Curl)",
+        category: "Sức mạnh chi trên",
+        howto: "Đứng thẳng lưng, gối hơi chùng, chân rộng bằng vai, lòng bàn tay ngửa cầm thanh tạ đòn. Giữ khuỷu sát thân, gập khuỷu đưa tạ lên hướng vai rồi hạ chậm về vị trí đầu.",
+        w1_6: "3 hiệp × 10 lần (tạ mức 20RM)",
+        w7_12: "3 hiệp × 8 lần (tạ mức 15RM)",
+        rest: "Nghỉ 1 phút giữa hiệp"
+      },
+      {
+        name: "3. Chèo tạ đòn cúi người (Barbell Row)",
+        category: "Sức mạnh lưng & tay",
+        howto: "Lòng bàn tay úp cầm tạ đòn, gối hơi chùng, thân người hơi đổ về trước nhưng giữ lưng thẳng. Kéo thanh tạ lên chạm ngực rồi hạ về vị trí ban đầu.",
+        w1_6: "3 hiệp × 10 lần (tạ mức 20RM)",
+        w7_12: "3 hiệp × 8 lần (tạ mức 15RM)",
+        rest: "Nghỉ 1 phút giữa hiệp"
+      },
+      {
+        name: "4. Chùng chân bước tới với tạ đòn (Barbell Lunge)",
+        category: "Sức mạnh chi dưới",
+        howto: "Đặt thanh tạ trên vai sau gáy, bước một chân về trước, hạ thân thẳng lưng tới khi đùi trước song song mặt sàn (gối trước không vượt quá mũi chân, gối sau không chạm sàn). Đổi chân luân phiên.",
+        w1_6: "3 hiệp × 10 lần (luân phiên 2 chân)",
+        w7_12: "3 hiệp × 8 lần (luân phiên 2 chân)",
+        rest: "Nghỉ 1 phút giữa hiệp"
+      },
+      {
+        name: "5. Ngồi xổm với tạ đòn (Barbell Squat)",
+        category: "Sức mạnh chi dưới",
+        howto: "Đứng thẳng chân rộng bằng vai, thanh tạ đặt trên vai sau gáy. Giữ lưng thẳng, gập gối hạ hông xuống tới khi đùi song song với mặt sàn rồi đứng thẳng dậy.",
+        w1_6: "3 hiệp × 10 lần (tạ mức 20RM)",
+        w7_12: "3 hiệp × 8 lần (tạ mức 15RM)",
+        rest: "Nghỉ 1 phút giữa hiệp"
+      },
+      {
+        name: "6. Đi lên xuống cầu thang (Up and down stairs)",
+        category: "Sức mạnh & Sức bền",
+        howto: "Bước lên xuống cầu thang với tốc độ đủ nhanh để khó duy trì cuộc trò chuyện (mức 'hơi nặng').",
+        w1_6: "3 hiệp × 20 bậc",
+        w7_12: "5 hiệp × 20 bậc (hoặc tăng lên 30 bậc/hiệp nếu thấy nhẹ)",
+        rest: "Nghỉ 1 phút giữa hiệp"
+      },
+      {
+        name: "7. Đi bộ kết hợp tâng bóng bay",
+        category: "Thăng bằng & Phối hợp",
+        howto: "Đi thẳng hàng vừa chạm giữ quả bóng bay trên không và chuyền qua lại giữa hai tay.",
+        w1_6: "3 hiệp × 10 bước",
+        w7_12: "3 hiệp × 10 bước",
+        rest: "Nghỉ 30 giây giữa hiệp"
+      },
+
+
+      {
+        name: "8. Đứng thăng bằng trên một chân",
+        category: "Thăng bằng tĩnh",
+        howto: "Co một chân lên và giữ thăng bằng trong 10 nhịp đếm (10 giây), sau đó đổi chân. Có thể tăng độ khó bằng khoanh tay trước ngực hoặc đứng trên thảm.",
+        w1_6: "5 lần mỗi chân × giữ 10 giây",
+        w7_12: "5 lần mỗi chân × giữ 10 giây",
+        rest: "Luân phiên 2 chân"
+      },
+      {
+        name: "9. Giãn cơ tay trên ghế (Arm stretching in a chair)",
+        category: "Linh hoạt / Giãn cơ",
+        howto: "Ngồi cách lưng ghế, đưa hai tay ra sau nắm thành tựa ghế, đẩy ngực tới trước giữ căng nhẹ cơ tay trong 10 giây, thả lỏng 5 giây.",
+        w1_6: "3 hiệp × 3 lần (giữ 10 giây)",
+        w7_12: "3 hiệp × 3 lần (giữ 10 giây)",
+        rest: "Nghỉ 30 giây giữa hiệp"
+      },
+      {
+        name: "10. Giãn cơ chân trên ghế (Leg stretching in a chair)",
+        category: "Linh hoạt / Giãn cơ",
+        howto: "Ngồi ghế duỗi 1 chân chạm gót, 2 tay đặt lên gối chân kia, gập thân tới trước giữ 10–12 giây, nghỉ 5 giây.",
+        w1_6: "3 hiệp × 6 lần (luân phiên 2 chân)",
+        w7_12: "3 hiệp × 6 lần (luân phiên 2 chân)",
+        rest: "Nghỉ 30 giây giữa hiệp"
+      }
+    ]
+  }
+};
+
+let currentClassifiedType = "D";
+let currentLookupType = "A";
+
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tabId).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+function syncGaitFromSec() {
+  const sec = parseFloat(document.getElementById('gait-sec').value);
+  const sel = document.getElementById('gait-select');
+  const msLabel = document.getElementById('gait-ms');
+  if (!isNaN(sec) && sec > 0) {
+    const speed = (4 / sec).toFixed(2);
+    msLabel.textContent = `(${speed} m/s)`;
+    if (sec < 4.82) sel.value = "4";
+    else if (sec <= 6.20) sel.value = "3";
+    else if (sec <= 8.70) sel.value = "2";
+    else sel.value = "1";
+  } else {
+    msLabel.textContent = "";
+  }
+  evaluateAll();
+}
+
+function syncChairFromSec() {
+  const sec = parseFloat(document.getElementById('chair-sec').value);
+  const sel = document.getElementById('chair-select');
+  if (!isNaN(sec) && sec > 0) {
+    if (sec <= 11.19) sel.value = "4";
+    else if (sec <= 13.69) sel.value = "3";
+    else if (sec <= 16.69) sel.value = "2";
+    else if (sec <= 60.0) sel.value = "1";
+    else sel.value = "0";
+  }
+  evaluateAll();
+}
+
+
+
+function evaluateAll() {
+  const contraChecked = document.querySelectorAll('#contraList input:checked').length > 0;
+  document.getElementById('contraWarning').style.display = contraChecked ? 'block' : 'none';
+
+
+  const safetyChecked = document.querySelectorAll('#safetyList input:checked').length > 0;
+  document.getElementById('safetyWarning').style.display = safetyChecked ? 'block' : 'none';
+
+
+
+  let bal = 0;
+  if (document.getElementById('bal-side').checked) bal += 1;
+  if (document.getElementById('bal-semi').checked) bal += 1;
+  const tanRadio = document.querySelector('input[name="bal-tan"]:checked');
+  const tanVal = tanRadio ? parseInt(tanRadio.value, 10) : 0;
+  bal += tanVal;
+  document.getElementById('pts-bal').textContent = bal + " điểm";
+
+  const gait = parseInt(document.getElementById('gait-select').value, 10);
+  const chair = parseInt(document.getElementById('chair-select').value, 10);
+  document.getElementById('pts-gait').textContent = gait + " điểm";
+  document.getElementById('pts-chair').textContent = chair + " điểm";
+
+  const total = bal + gait + chair;
+  document.getElementById('total-sppb').textContent = total;
+
+  const fallRisk = document.getElementById('fall-tug').checked ||
+                   document.getElementById('fall-hist').checked ||
+                   document.getElementById('fall-cog').checked;
+
+  const efitOpt = document.getElementById('opt-efit');
+  if (total < 10) {
+    efitOpt.checked = false;
+    efitOpt.disabled = true;
+  } else {
+    efitOpt.disabled = false;
+  }
+
+  let type = "D";
+  if (total <= 3) type = "A";
+  else if (total <= 6) type = fallRisk ? "B+" : "B";
+  else if (total <= 9) type = fallRisk ? "C+" : "C";
+  else type = efitOpt.checked ? "E-FIT" : "D";
+
+  currentClassifiedType = type;
+  const data = VIVIFRAIL_DATA[type];
+
+  const banner = document.getElementById('resultBanner');
+  banner.style.background = data.color;
+  document.getElementById('res-code').textContent = data.code;
+  document.getElementById('res-name').textContent = data.title;
+  document.getElementById('res-desc').textContent = data.schedule;
+
+  const bullets = document.getElementById('res-bullets');
+  bullets.innerHTML = `
+    <li><strong>Lịch tuần (T2–T6):</strong> ${data.weekPattern.join(" → ")}</li>
+    <li><strong>Dụng cụ cần có:</strong> ${data.equipment.join("; ")}</li>
+    <li><strong>Số lượng bài tập vòng tròn:</strong> ${data.exercises.length} bài tập đa thành phần</li>
+  `;
+}
+
+function goToLookup() {
+  currentLookupType = currentClassifiedType;
+  document.querySelectorAll('.pill-btn').forEach(btn => {
+    const label = btn.textContent.trim();
+    const isMatch = label.endsWith(" " + currentLookupType);
+    btn.classList.toggle('active', isMatch);
+  });
+  renderLookup();
+  switchTab('lookup', document.querySelectorAll('.nav-btn')[1]);
+}
+
+function goToPrint() {
+  document.getElementById('print-type').value = currentClassifiedType;
+  renderPrintSheet();
+  switchTab('print', document.querySelectorAll('.nav-btn')[2]);
+}
+
+function selectPassport(type, btn) {
+  currentLookupType = type;
+  document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderLookup();
+}
+
+
+function renderLookup() {
+  const data = VIVIFRAIL_DATA[currentLookupType];
+  const kw = (document.getElementById('lookupSearch').value || "").trim().toLowerCase();
+  const filteredEx = data.exercises.filter(ex =>
+    !kw ||
+    ex.name.toLowerCase().includes(kw) ||
+    ex.category.toLowerCase().includes(kw) ||
+    ex.howto.toLowerCase().includes(kw)
+  );
+
+  const equipHtml = data.equipment.map(e => `<span class="tag-equip">🎒 ${e}</span>`).join("");
+  const rowsHtml = filteredEx.map(ex => `
+    <tr>
+      <td><strong>${ex.name}</strong><br><span style="color:var(--muted); font-size:0.8rem;">${ex.category}</span></td>
+      <td>${ex.howto}</td>
+      <td>${ex.w1_6}</td>
+      <td>${ex.w7_12}</td>
+      <td>${ex.rest}</td>
+    </tr>
+  `).join("");
+
+  document.getElementById('lookupContent').innerHTML = `
+    <div style="border-left:5px solid ${data.color}; padding-left:14px; margin-bottom:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h3 style="color:${data.color}; font-size:1.15rem;">${data.code} — ${data.title}</h3>
+        <button class="btn btn-success" onclick="document.getElementById('print-type').value='${currentLookupType}'; renderPrintSheet(); switchTab('print', document.querySelectorAll('.nav-btn')[2]);">🖨️ Chuyển sang trang In phiếu này</button>
+      </div>
+      <p style="font-size:0.88rem; margin-top:6px;"><strong>Tiêu chuẩn phân loại:</strong> ${data.criteria}</p>
+      <p style="font-size:0.88rem; margin-top:4px;"><strong>Lịch tập 12 tuần:</strong> ${data.schedule}</p>
+      <div style="margin-top:8px;"><strong>Dụng cụ:</strong> ${equipHtml}</div>
+      <div style="margin-top:8px; background:#fffbeb; border:1px solid #fde68a; padding:8px 12px; border-radius:6px; font-size:0.85rem; color:#92400e;">
+        <strong>Nguyên tắc cường độ & an toàn:</strong> ${data.intensityNote}
+      </div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:20%;">Bài tập & Nhóm cơ</th>
+          <th style="width:36%;">Hướng dẫn kỹ thuật thực hiện</th>
+          <th style="width:16%;">Tuần 1 – 6</th>
+          <th style="width:16%;">Tuần 7 – 12</th>
+          <th style="width:12%;">Nghỉ giữa hiệp</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rowsHtml || '<tr><td colspan="5" style="text-align:center; color:var(--muted);">Không tìm thấy bài tập phù hợp với từ khóa.</td></tr>'}
+      </tbody>
+    </table>
+  `;
+}
+
+
+
+
+
+function renderPrintSheet() {
+  const type = document.getElementById('print-type').value;
+  const data = VIVIFRAIL_DATA[type];
+  const pName = document.getElementById('p-name').value || "....................................................";
+  const pAge = document.getElementById('p-age').value || "..........";
+  const pLoad = document.getElementById('p-load').value || "..............";
+  const pDoc = document.getElementById('p-doc').value || "........................................";
+  const initSppb = document.getElementById('total-sppb').textContent || "___";
+
+  const equipDisplay = data.equipment.map(e => e.replace("___ ml", pLoad)).join("  |  ");
+
+  // Lấy các lưu ý an toàn từ Bước 1B nếu có tích chọn
+  const safetyNotes = [];
+  if (document.getElementById('safe-meds')?.checked) safetyNotes.push("Thuốc dễ gây hạ áp tư thế/chóng mặt (đứng dậy từ từ)");
+  if (document.getElementById('safe-vision')?.checked) safetyNotes.push("Suy giảm thị lực (đeo kính đúng độ khi tập)");
+  if (document.getElementById('safe-shoes')?.checked) safetyNotes.push("Giày dép (mang giày đế bằng chống trơn trượt)");
+  if (document.getElementById('safe-env')?.checked) safetyNotes.push("Môi trường (đảm bảo đủ ánh sáng & có điểm tựa chắc chắn)");
+
+  const safetyHtml = safetyNotes.length > 0
+    ? `<div style="background:#fffbeb; border:1px solid #f59e0b; padding:6px 10px; border-radius:5px; font-size:0.78rem; margin-bottom:10px; color:#92400e;">
+         <strong>🛡️ Lưu ý an toàn cá thể hóa (Bước 1B):</strong> ${safetyNotes.join(" • ")}.
+       </div>`
+    : "";
+
+  const exRows = data.exercises.map(ex => `
+    <tr>
+      <td style="width:22%;"><strong>${ex.name}</strong><br><span style="font-size:0.75rem; color:#475569;">(${ex.category})</span></td>
+      <td style="width:42%;">${ex.howto}</td>
+      <td style="width:18%;">${ex.w1_6}</td>
+      <td style="width:18%;">${ex.w7_12}<br><em style="color:#475569;">(${ex.rest})</em></td>
+    </tr>
+  `).join("");
+
+  let diaryWeeksHtml = "";
+  for (let w = 1; w <= 12; w++) {
+    const cells = data.weekPattern.map((sess, idx) => {
+      let label = sess;
+      if (type === "E-FIT" && (w === 1 || w === 7) && idx === 0) label = "TEST";
+      return `<div class="sess-cell">B${idx+1}<br><strong>${label}</strong><br>☐</div>`;
+    }).join("");
+    diaryWeeksHtml += `
+      <div class="week-box">
+        <div class="week-title">TUẦN ${w}</div>
+        <div class="sessions-row">${cells}</div>
+        <div class="rpe-row">
+          <span>Cảm nhận:</span>
+          <span>😊 Nhẹ</span>
+          <span>😐 Vừa</span>
+          <span>☹️ Nặng</span>
+        </div>
+      </div>
+    `;
+  }
+
+  document.getElementById('printSheet').innerHTML = `
+    <div class="sheet-header" style="background:${data.color};">
+      <div>
+        <div style="font-size:0.8rem; opacity:0.9; letter-spacing:1px;">CHƯƠNG TRÌNH VẬN ĐỘNG ĐA THÀNH PHẦN VIVIFRAIL</div>
+        <div style="font-size:1.45rem; font-weight:800;">PHIẾU HƯỚNG DẪN TẬP LUYỆN — ${data.code}</div>
+        <div style="font-size:0.88rem;">${data.title}</div>
+      </div>
+      <div style="text-align:right; font-size:0.8rem;">
+        <div><strong>Thời lượng:</strong> 12 tuần (60 buổi)</div>
+        <div><strong>Lịch tuần:</strong> ${data.weekPattern.join(" - ")}</div>
+      </div>
+    </div>
+
+    <div class="patient-info-grid">
+      <div><strong>Họ và tên:</strong> ${pName}</div>
+      <div><strong>Tuổi:</strong> ${pAge}</div>
+      <div><strong>Mức tạ / nước:</strong> ${pLoad}</div>
+      <div style="grid-column: span 2;"><strong>Dụng cụ chuẩn bị:</strong> ${equipDisplay}</div>
+      <div><strong>Bác sĩ / KTV:</strong> ${pDoc}</div>
+    </div>
+
+    <div style="background:#f8fafc; border:1px solid #cbd5e1; padding:7px 10px; border-radius:5px; font-size:0.8rem; margin-bottom:8px;">
+      <strong>⚠️ Lưu ý an toàn & Cường độ:</strong> ${data.intensityNote} <strong>Dừng tập ngay</strong> nếu thấy đau ngực, khó thở, chóng mặt hoặc hồi hộp.
+    </div>
+    ${safetyHtml}
+
+    <table style="font-size:0.78rem;">
+      <thead>
+        <tr>
+          <th>Tên bài tập</th>
+          <th>Cách thực hiện</th>
+          <th>Giai đoạn Tuần 1 – 6</th>
+          <th>Giai đoạn Tuần 7 – 12 & Nghỉ</th>
+        </tr>
+      </thead>
+      <tbody>${exRows}</tbody>
+    </table>
+
+    <div class="page-break" style="margin-top:14px;">
+      <div style="font-weight:700; font-size:0.9rem; color:${data.color}; border-bottom:2px solid ${data.color}; padding-bottom:3px; margin-bottom:6px;">
+        NHẬT KÝ THEO DÕI 12 TUẦN (Đánh dấu X vào ô ☐ sau mỗi buổi tập & khoanh tròn cảm nhận gắng sức cuối tuần)
+      </div>
+      <div class="diary-grid">${diaryWeeksHtml}</div>
+
+      <div style="margin-top:12px; border:1px solid #94a3b8; border-radius:6px; padding:8px 12px; background:#f8fafc; font-size:0.78rem;">
+        <div style="font-weight:700; color:#0f172a; margin-bottom:4px; text-transform:uppercase;">
+          📋 Đánh giá lại năng lực thể chất (SPPB) sau 12 tuần (60 buổi tập)
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr 1.2fr; gap:8px; margin-bottom:4px;">
+          <div>• Điểm SPPB ban đầu: <strong>${initSppb} / 12 điểm</strong> (${data.code})</div>
+          <div>• Điểm SPPB sau 12 tuần: <strong>....... / 12 điểm</strong></div>
+          <div>• Thay đổi: ☐ Tăng ≥ 1đ &nbsp; ☐ Giữ nguyên &nbsp; ☐ Giảm</div>
+        </div>
+        <div>
+          • Hướng xử trí tiếp theo: ☐ Nâng cấp lên Hộ chiếu mức cao hơn (Phân loại mới: ............) &nbsp;&nbsp; ☐ Duy trì Hộ chiếu hiện tại &nbsp;&nbsp; ☐ Khám chuyên khoa đánh giá lại
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; margin-top:12px; font-size:0.82rem; padding-top:8px; border-top:1px solid #cbd5e1;">
+        <div>Chữ ký người tập: .................................................</div>
+        <div>Xác nhận hoàn thành (BS/KTV): .................................................</div>
+      </div>
+
+      <div style="margin-top:10px; padding-top:6px; border-top:1px dashed #cbd5e1; font-size:0.68rem; color:#475569; line-height:1.35;">
+        <strong>Tài liệu tham khảo chuyên môn:</strong><br>
+        1. Izquierdo M, et al. <em>A Practical Guide for Prescribing a Multi-Component Physical Training Program to prevent weakness and falls in People over 70</em> (Vivifrail Project - vivifrail.com).<br>
+        2. Casas-Herrero Á, et al. <em>Effects of Vivifrail multicomponent intervention on functional capacity: a multicentre, randomized controlled trial</em>. J Cachexia Sarcopenia Muscle. 2022;13(2):884-893.<br>
+        3. Bộ Y tế Việt Nam. <em>Quyết định số 1588/QĐ-BYT</em> (Hướng dẫn quản lý sức khỏe người cao tuổi tại tuyến y tế cơ sở) & <em>Quyết định số 103/QĐ-PB</em> (Cẩm nang hướng dẫn hoạt động thể lực nâng cao sức khỏe cho cộng đồng).
+      </div>
+    </div>
+  `;
+}
+
+evaluateAll();
+renderLookup();
+renderPrintSheet();
+</script>
+</body>
+</html>
